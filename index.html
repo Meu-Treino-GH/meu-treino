@@ -2,8 +2,8 @@
 <html lang="pt-BR" data-theme="dark">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="theme-color" content="#111111">
-<meta name="description" content="Meu Treino — organize suas fichas, registre seus treinos e acompanhe sua evolução. Versão 0.7.">
-<title>Meu Treino · Seu espaço de evolução · V0.7</title>
+<meta name="description" content="Meu Treino — organize suas fichas, registre seus treinos e acompanhe sua evolução. Versão 0.8.">
+<title>Meu Treino · Seu espaço de evolução · V0.8</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -54,7 +54,7 @@ html[data-theme="light"]{color-scheme:light;--bg:#f5f5f4;--bg-soft:#f0f0ef;--sur
 }
 @media(prefers-reduced-motion:reduce){.brand-symbol{transition:none}}
 
-/* V0.7 — acabamento visual, feedbacks e responsividade refinada */
+/* V0.8 — conexão com o projeto Supabase exclusivo do Meu Treino */
 :root{--radius-xl:25px;--radius-lg:19px;--radius-md:13px;--shadow:0 18px 54px rgba(0,0,0,.24);--ease:cubic-bezier(.2,.75,.25,1)}
 html[data-theme="light"]{--bg:#f3f3f2;--bg-soft:#f8f8f7;--surface:#fff;--surface-2:#f8f8f7;--surface-3:#eeeeec;--text:#171717;--text-soft:#555;--muted:#858585;--line:rgba(0,0,0,.075);--line-strong:rgba(0,0,0,.13);--accent:#171717;--accent-ink:#fff;--shadow:0 18px 50px rgba(0,0,0,.055)}
 html[data-theme="light"] .button-secondary{background:#f7f7f6!important;color:#171717!important;border-color:rgba(0,0,0,.13)!important}
@@ -153,10 +153,10 @@ const PENDING_IMPORT_KEY='meu-treino:google-pending-import-v1';
 const USER_STORE_PREFIX='meu-treino:data:user:';
 const ACTIVE_UID_KEY='meu-treino:active-user-v1';
 const THEME_KEY='meu-treino:theme';
-// Mesmo projeto Supabase do Meu Cinema. A tabela user_app_data mantém os dados do Meu Treino separados.
-// A chave publishable é pública; nunca utilize a service_role no navegador.
-const SUPABASE_URL='https://xnwppgytliifbanugvfn.supabase.co';
-const SUPABASE_PUBLISHABLE_KEY='sb_publishable_kNmSZ8gdfqQ5EgylEDnpRA_dnbN96dg';
+// Projeto Supabase exclusivo do Meu Treino. Não reutiliza o backend do Meu Cinema.
+// A chave publishable é pública e pode ficar no frontend; nunca use service_role no navegador.
+const SUPABASE_URL='https://xjlzedwglvfhgnqebdqv.supabase.co';
+const SUPABASE_PUBLISHABLE_KEY='sb_publishable_wROqthNxYtAhY7TCJz8UUw_eIP6fNsQ';
 const supabaseClient=window.supabase?.createClient?window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,{auth:{autoRefreshToken:true,persistSession:true,detectSessionInUrl:true,flowType:'pkce'}}):null;
 let authUser=null;let cloudSyncStatus='';let cloudSyncTimer=null;let cloudSyncQueue=Promise.resolve();let cloudHydrating=false;let authHydrationUserId=null;let authActionInProgress=false;let guestUserPromise=null;let authSyncQueue=Promise.resolve();
 const memoryStore=new Map();
@@ -277,7 +277,7 @@ $('#global-search').addEventListener('input',e=>{if(e.target.value.trim()){exerc
 $$('[data-close]').forEach(b=>b.addEventListener('click',()=>closeModal(b.dataset.close)));
 $$('[data-page]').forEach(b=>b.addEventListener('click',()=>go(b.dataset.page)));
 $('#theme-toggle').addEventListener('click',()=>{setTheme(document.documentElement.dataset.theme==='dark'?'light':'dark');if(page==='settings')render()});
-function exportData(){const blob=new Blob([JSON.stringify({app:'Meu Treino',version:'0.7',exportedAt:now(),data:state},null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`meu-treino-backup-${new Date().toISOString().slice(0,10)}.json`;a.click();URL.revokeObjectURL(a.href);showToast('Backup preparado para download.')}
+function exportData(){const blob=new Blob([JSON.stringify({app:'Meu Treino',version:'0.8',exportedAt:now(),data:state},null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`meu-treino-backup-${new Date().toISOString().slice(0,10)}.json`;a.click();URL.revokeObjectURL(a.href);showToast('Backup preparado para download.')}
 $('#import-file').addEventListener('change',async e=>{const file=e.target.files[0];if(!file)return;try{const parsed=JSON.parse(await file.text());const incoming=parsed.data||parsed;if(!Array.isArray(incoming.workouts)||!Array.isArray(incoming.sessions))throw new Error('Arquivo incompatível');state={...blankState(),...incoming};state.weeklyGoal=Math.min(7,Math.max(2,Number(state.weeklyGoal)||3));state.workouts=state.workouts.filter(x=>x&&typeof x.name==='string'&&Array.isArray(x.exercises));state.sessions=state.sessions.filter(x=>x&&Array.isArray(x.entries));state.customExercises=Array.isArray(state.customExercises)?state.customExercises:[];save();render();showToast('Backup importado com sucesso.')}catch{showToast('Não foi possível importar esse arquivo.')}e.target.value=''});
 function init(){const t=storage.getItem(THEME_KEY)||'dark';setTheme(t);if(timerEndsAt&&timerEndsAt>Date.now())startRest(Math.ceil((timerEndsAt-Date.now())/1000));else if(state.activeSession?.restEndsAt){delete state.activeSession.restEndsAt;save()}render();initAuth();}
 init();
